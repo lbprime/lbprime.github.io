@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线URL编码解码转换 - LBN万能网站</title>
+    <meta name="short-title" content="URL 编解码">
+    <meta name="description" content="LBN在线URL编码解码工具 - 免费支持 encodeURIComponent 组件编码、encodeURI 整段URL编码、application/x-www-form-urlencoded 表单编码，以及对应的解码还原、容错解码、结果互换与复制。处理中文参数、特殊字符、空格与百分号转义的前端必备在线工具，所有数据浏览器本地处理零上传。">
+    <meta name="keywords" content="URL编码,URL解码,URL转义,URL转换,encodeURIComponent,encodeURI,decodeURIComponent,urlencode,urldecode,百分号编码,表单编码,中文URL编码,在线URL工具,开发者工具,LBN,万能网站">
+    <meta property="og:title" content="LBN-URL编解码 - 在线URL编码解码转换工具">
+    <meta property="og:description" content="免费在线URL编码解码工具，支持组件编码、整段URL编码、表单编码与容错解码，浏览器本地处理零上传。">
+    <meta property="og:url" content="https://lbprime.github.io/pages/url.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="LBN万能网站">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:image" content="https://lbprime.github.io/assets/images/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="LBN-URL编解码 - 在线URL编码解码转换工具">
+    <meta name="twitter:description" content="免费在线URL编码解码工具，支持组件编码、整段URL编码、表单编码与容错解码。">
+    <meta name="twitter:image" content="https://lbprime.github.io/assets/images/og-image.png">
+    <link rel="canonical" href="https://lbprime.github.io/pages/url.html">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"LBN URL编解码工具","url":"https://lbprime.github.io/pages/url.html","description":"在线URL编码解码工具，支持组件编码、整段URL编码、表单编码与容错解码，浏览器本地处理。","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"}}</script>
+    <link rel="stylesheet" href="/assets/libs/element-plus/element-plus.index.css">
+    <style>
+        body {
+            margin: 0;
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+
+        .url-tool {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 16px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+
+        .url-header {
+            margin-bottom: 12px;
+            padding-left: 20px;
+        }
+
+        .url-header .title-row {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .url-header h1 {
+            margin: 0;
+            font-size: 20px;
+            color: #303133;
+        }
+
+        .url-header p {
+            margin: 0;
+            color: #909399;
+            font-size: 13px;
+        }
+
+        .url-panels {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            gap: 12px;
+        }
+
+        .url-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .url-panel-header {
+            font-size: 13px;
+            color: #606266;
+            font-weight: 500;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .url-panel-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .url-panel-body {
+            flex: 1;
+            min-height: 0;
+        }
+
+        .url-textarea {
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            resize: none;
+            padding: 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            background: #fafafa;
+            color: #303133;
+            font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-all;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .url-textarea:focus {
+            border-color: #409eff;
+            background: #fff;
+        }
+
+        .url-textarea::placeholder {
+            color: #c0c4cc;
+        }
+
+        .url-result {
+            height: 100%;
+            box-sizing: border-box;
+            overflow: auto;
+            padding: 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            background: #fafafa;
+            color: #303133;
+            font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-break: break-all;
+            scrollbar-gutter: stable;
+        }
+
+        .url-result-empty {
+            color: #c0c4cc;
+        }
+
+        .url-error {
+            margin-top: 6px;
+        }
+
+        .url-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #909399;
+            flex-wrap: wrap;
+        }
+
+        .url-footer .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .url-footer .stats span strong {
+            color: #606266;
+        }
+
+        .url-footer .stats .label {
+            color: #c0c4cc;
+            margin-right: 2px;
+        }
+
+        .donate-sidebar {
+            width: 100px;
+            min-width: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 8px;
+        }
+
+        .donate-sidebar-text {
+            font-size: 12px;
+            color: #909399;
+            letter-spacing: 2px;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .donate-sidebar-qrs {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        .donate-sidebar-qr {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .donate-sidebar-qr:hover {
+            transform: scale(1.05);
+        }
+
+        .donate-sidebar-qr img {
+            width: 72px;
+            height: 72px;
+            border-radius: 4px;
+            border: 1px solid #e8e8e8;
+            padding: 4px;
+            background: #fff;
+            object-fit: contain;
+        }
+
+        .donate-sidebar-qr span {
+            font-size: 11px;
+            color: #c0c4cc;
+        }
+
+        /* 打赏弹框 - 居中，高度70vh最小700px */
+        .el-overlay-dialog {
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .el-dialog {
+            margin-top: 0 !important;
+        }
+
+        .donate-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 48px;
+            padding: 16px;
+            height: calc(70vh - 112px);
+            min-height: 588px;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .donate-img-col {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .donate-img-col img {
+            max-width: 290px;
+            max-height: calc(100% - 36px);
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 8px;
+            border: 1px solid #e8e8e8;
+            padding: 8px;
+            background: #fff;
+        }
+
+        .donate-img-col p {
+            font-size: 15px;
+            color: #909399;
+            margin-top: 8px;
+            flex-shrink: 0;
+        }
+
+        .mode-hint {
+            font-size: 12px;
+            font-weight: 400;
+            color: #c0c4cc;
+            margin-left: 4px;
+        }
+
+        a.el-button {
+            text-decoration: none;
+        }
+
+        @media (max-width: 900px) {
+            .url-tool {
+                height: auto;
+                min-height: 100vh;
+                padding: 12px;
+            }
+
+            .url-header {
+                padding-left: 0;
+            }
+
+            .url-panels {
+                flex-direction: column;
+            }
+
+            .url-panel {
+                min-height: 260px;
+            }
+
+            .url-panel-body {
+                min-height: 220px;
+            }
+
+            .donate-sidebar {
+                width: 100%;
+                min-width: 0;
+                flex-direction: row;
+                justify-content: center;
+                padding: 0;
+            }
+
+            .donate-sidebar-text {
+                display: none;
+            }
+
+            .donate-sidebar-qrs {
+                flex-direction: row;
+                margin-top: 0;
+            }
+        }
+    </style>
+    <script src="/assets/js/share.js" defer></script>
+</head>
+
+<body>
+    <div id="app">
+        <div class="url-tool">
+            <div class="url-header">
+                <div class="title-row">
+                    <h1>URL 编解码</h1>
+                    <p>{{ modeHint }}</p>
+                </div>
+                <el-button tag="a" href="/" text style="padding-left:0"><el-icon>
+                        <home-filled-icon></home-filled-icon>
+                    </el-icon>&nbsp;返回首页</el-button>
+            </div>
+
+            <div class="url-panels">
+                <div class="donate-sidebar">
+                    <span class="donate-sidebar-text">创作不易<br>打赏一二</span>
+                    <div class="donate-sidebar-qrs">
+                        <div class="donate-sidebar-qr" @click="donateVisible = true">
+                            <img src="/assets/images/donate-wechat.png" alt="微信打赏">
+                            <span>微信</span>
+                        </div>
+                        <div class="donate-sidebar-qr" @click="donateVisible = true">
+                            <img src="/assets/images/donate-alipay.png" alt="支付宝打赏">
+                            <span>支付宝</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="url-panel url-panel-input">
+                    <div class="url-panel-header">
+                        <span>输入</span>
+                        <el-select v-model="mode" size="small" style="width: 128px">
+                            <el-option label="组件" value="component"></el-option>
+                            <el-option label="完整 URL" value="uri"></el-option>
+                            <el-option label="表单" value="form"></el-option>
+                        </el-select>
+                        <div class="url-panel-actions">
+                            <el-button type="primary" size="small" @click="runEncode"><el-icon>
+                                    <right-icon></right-icon>
+                                </el-icon>&nbsp;编码</el-button>
+                            <el-button type="success" size="small" @click="runDecode"><el-icon>
+                                    <back-icon></back-icon>
+                                </el-icon>&nbsp;解码</el-button>
+                            <el-button size="small" @click="swapText" :disabled="!resultText"><el-icon>
+                                    <sort-icon></sort-icon>
+                                </el-icon>&nbsp;互换</el-button>
+                            <el-button size="small" type="info" plain @click="clearAll"
+                                :disabled="!inputText && !resultText"><el-icon>
+                                    <delete-icon></delete-icon>
+                                </el-icon>&nbsp;清空</el-button>
+                        </div>
+                        <span class="mode-hint">
+                            <el-switch v-model="tolerant" size="small" active-text="容错解码"></el-switch>
+                        </span>
+                    </div>
+                    <div class="url-panel-body">
+                        <textarea ref="inputArea" v-model="inputText" class="url-textarea" spellcheck="false"
+                            placeholder="在此粘贴或输入需要编码/解码的内容，例如：https://example.com/搜索?q=前端 工具"
+                            @keydown="onKeydown"></textarea>
+                    </div>
+                </div>
+
+                <div class="url-panel url-panel-output">
+                    <div class="url-panel-header">
+                        <span>结果</span>
+                        <span style="font-weight:400;color:#c0c4cc;font-size:12px;">{{ resultStatus }}</span>
+                        <div class="url-panel-actions" style="margin-left:auto;">
+                            <el-button size="small" @click="loadSample"><el-icon>
+                                    <magic-stick-icon></magic-stick-icon>
+                                </el-icon>&nbsp;示例</el-button>
+                            <el-button size="small" @click="copyResult" :disabled="!resultText"><el-icon>
+                                    <document-copy-icon></document-copy-icon>
+                                </el-icon>&nbsp;复制结果</el-button>
+                        </div>
+                    </div>
+                    <div class="url-panel-body">
+                        <pre class="url-result" :class="{ 'url-result-empty': !resultText }">{{ resultText || '编码/解码结果将显示在这里...' }}</pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="url-error" v-if="errorMsg">
+                <el-alert :title="errorMsg" type="error" :closable="true" show-icon
+                    @close="errorMsg = ''"></el-alert>
+            </div>
+
+            <div class="url-footer">
+                <div class="stats">
+                    <span><span class="label">输入</span> 字符: <strong>{{ inputCharCount.toLocaleString() }}</strong> |
+                        行: <strong>{{ inputLineCount }}</strong> | <strong>{{ inputSizeText }}</strong></span>
+                    <span><span class="label">结果</span> 字符: <strong>{{ resultCharCount.toLocaleString() }}</strong> |
+                        行: <strong>{{ resultLineCount }}</strong> | <strong>{{ resultSizeText }}</strong></span>
+                </div>
+                <span>{{ statusText }}</span>
+            </div>
+        </div>
+
+        <el-dialog v-model="donateVisible" title="创作不易，打赏一二" width="640px" center>
+            <div class="donate-content">
+                <div class="donate-img-col">
+                    <img src="/assets/images/donate-wechat.png" alt="微信打赏">
+                    <p>微信</p>
+                </div>
+                <div class="donate-img-col">
+                    <img src="/assets/images/donate-alipay.png" alt="支付宝打赏">
+                    <p>支付宝</p>
+                </div>
+            </div>
+        </el-dialog>
+    </div>
+
+    <script src="/assets/libs/vue/vue.global.prod.js"></script>
+    <script src="/assets/libs/element-plus/element-plus.index.full.min.js"></script>
+    <script src="/assets/libs/element-plus/element-plus.icons.iife.min.js"></script>
+
+    <script type="text/javascript">
+        const { createApp, ref, computed, watch } = Vue;
+
+        const app = createApp({
+            setup() {
+                const inputText = ref('');
+                const resultText = ref('');
+                const mode = ref('component');
+                const tolerant = ref(true);
+                const errorMsg = ref('');
+                const statusText = ref('');
+                const resultStatus = ref('');
+                const donateVisible = ref(false);
+                const inputArea = ref(null);
+                // 记录上一次操作，切换编码方式时自动按相同操作重算
+                let lastAction = '';
+
+                const MODE_HINTS = {
+                    component: '组件编码：对参数值完整编码，/ ? & = # 等字符也会被转义',
+                    uri: '完整 URL：保留 : / ? & = # 等分隔符，仅编码中文、空格等字符',
+                    form: '表单编码：空格编码为 +，适用于 application/x-www-form-urlencoded'
+                };
+
+                const modeHint = computed(function () {
+                    return MODE_HINTS[mode.value] || MODE_HINTS.component;
+                });
+
+                const inputCharCount = computed(function () { return inputText.value.length; });
+                const resultCharCount = computed(function () { return resultText.value.length; });
+
+                const inputLineCount = computed(function () {
+                    return inputText.value ? inputText.value.split(/\r?\n/).length : 0;
+                });
+                const resultLineCount = computed(function () {
+                    return resultText.value ? resultText.value.split(/\r?\n/).length : 0;
+                });
+
+                const inputSizeText = computed(function () { return formatSize(inputText.value); });
+                const resultSizeText = computed(function () { return formatSize(resultText.value); });
+
+                function formatSize(str) {
+                    if (!str) return '0 B';
+                    const bytes = new Blob([str]).size;
+                    if (bytes < 1024) return bytes + ' B';
+                    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+                    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+                }
+
+                function setStatus(msg) {
+                    statusText.value = msg;
+                    setTimeout(function () { if (statusText.value === msg) statusText.value = ''; }, 2000);
+                }
+
+                function setResult(text, label) {
+                    resultText.value = text;
+                    resultStatus.value = label || '';
+                    errorMsg.value = '';
+                }
+
+                function showError(msg) {
+                    errorMsg.value = msg;
+                    resultStatus.value = '操作失败';
+                }
+
+                // 编码：组件 / 整段 URL / 表单
+                function encodeText(text) {
+                    if (mode.value === 'uri') return encodeURI(text);
+                    var encoded = encodeURIComponent(text);
+                    if (mode.value === 'form') {
+                        // application/x-www-form-urlencoded：空格 -> +，! ' ( ) ~ 也需编码
+                        encoded = encoded.replace(/%20/g, '+').replace(/[!'()~]/g, function (ch) {
+                            return '%' + ch.charCodeAt(0).toString(16).toUpperCase();
+                        });
+                    }
+                    return encoded;
+                }
+
+                // 严格解码，非法百分号序列会抛 URIError
+                function decodeText(text) {
+                    if (mode.value === 'uri') return decodeURI(text);
+                    var src = mode.value === 'form' ? text.replace(/\+/g, ' ') : text;
+                    return decodeURIComponent(src);
+                }
+
+                // 容错解码：逐段解码合法的百分号序列，保留无法解析的部分
+                function tolerantDecodeText(text) {
+                    var src = mode.value === 'form' ? text.replace(/\+/g, ' ') : text;
+                    return src.replace(/(?:%[0-9A-Fa-f]{2})+/g, function (seq) {
+                        try {
+                            return decodeURIComponent(seq);
+                        } catch (e) {
+                            return seq;
+                        }
+                    });
+                }
+
+                function runEncode() {
+                    if (!inputText.value) {
+                        showError('请先在左侧输入需要编码的内容');
+                        return;
+                    }
+                    try {
+                        var result = encodeText(inputText.value);
+                        setResult(result, '编码完成');
+                        setStatus('编码完成');
+                        lastAction = 'encode';
+                    } catch (e) {
+                        showError('编码失败：' + e.message);
+                    }
+                }
+
+                function runDecode() {
+                    if (!inputText.value) {
+                        showError('请先在左侧输入需要解码的内容');
+                        return;
+                    }
+                    try {
+                        var result = decodeText(inputText.value);
+                        setResult(result, '解码完成');
+                        setStatus('解码完成');
+                        lastAction = 'decode';
+                    } catch (e) {
+                        if (tolerant.value) {
+                            setResult(tolerantDecodeText(inputText.value), '容错解码完成（已保留无法解析的序列）');
+                            setStatus('容错解码完成');
+                            lastAction = 'decode';
+                        } else {
+                            showError('解码失败：内容中包含无效的百分号编码，可开启「容错解码」后重试');
+                        }
+                    }
+                }
+
+                function swapText() {
+                    if (!resultText.value) return;
+                    inputText.value = resultText.value;
+                    resultText.value = '';
+                    resultStatus.value = '';
+                    errorMsg.value = '';
+                    lastAction = '';
+                    setStatus('已互换输入与结果');
+                }
+
+                function clearAll() {
+                    inputText.value = '';
+                    resultText.value = '';
+                    resultStatus.value = '';
+                    errorMsg.value = '';
+                    lastAction = '';
+                    setStatus('已清空');
+                }
+
+                function loadSample() {
+                    inputText.value = 'https://www.example.com/搜索?keyword=前端 开发工具&tags=json,url&page=1#结果';
+                    resultText.value = '';
+                    resultStatus.value = '';
+                    errorMsg.value = '';
+                    lastAction = '';
+                    setStatus('已填入示例内容');
+                }
+
+                function copyResult() {
+                    if (!resultText.value) return;
+                    var text = resultText.value;
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(function () {
+                            setStatus('结果已复制到剪贴板');
+                            ElementPlus.ElMessage.success('结果已复制到剪贴板');
+                        }).catch(function () {
+                            fallbackCopy(text);
+                        });
+                    } else {
+                        fallbackCopy(text);
+                    }
+                }
+
+                function fallbackCopy(text) {
+                    var ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try {
+                        document.execCommand('copy');
+                        setStatus('结果已复制到剪贴板');
+                        ElementPlus.ElMessage.success('结果已复制到剪贴板');
+                    } catch (e) {
+                        showError('复制失败，请手动选择复制');
+                    }
+                    document.body.removeChild(ta);
+                }
+
+                function onKeydown(e) {
+                    if (e.ctrlKey && e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        runEncode();
+                    } else if (e.ctrlKey && e.shiftKey && e.key === 'Enter') {
+                        e.preventDefault();
+                        runDecode();
+                    }
+                }
+
+                // 切换编码方式后，如果已有结果，按上一次操作自动重算
+                watch(mode, function () {
+                    if (!resultText.value || !lastAction || !inputText.value) return;
+                    if (lastAction === 'encode') runEncode();
+                    else runDecode();
+                });
+
+                return {
+                    inputText,
+                    resultText,
+                    mode,
+                    tolerant,
+                    errorMsg,
+                    statusText,
+                    resultStatus,
+                    donateVisible,
+                    inputArea,
+                    modeHint,
+                    inputCharCount,
+                    inputLineCount,
+                    inputSizeText,
+                    resultCharCount,
+                    resultLineCount,
+                    resultSizeText,
+                    runEncode,
+                    runDecode,
+                    swapText,
+                    clearAll,
+                    loadSample,
+                    copyResult,
+                    onKeydown
+                };
+            }
+        });
+
+        app.component('home-filled-icon', ElementPlusIconsVue.HomeFilled);
+        app.component('right-icon', ElementPlusIconsVue.Right);
+        app.component('back-icon', ElementPlusIconsVue.Back);
+        app.component('sort-icon', ElementPlusIconsVue.Sort);
+        app.component('delete-icon', ElementPlusIconsVue.Delete);
+        app.component('document-copy-icon', ElementPlusIconsVue.DocumentCopy);
+        app.component('magic-stick-icon', ElementPlusIconsVue.MagicStick);
+
+        app.use(ElementPlus);
+        app.mount('#app');
+    </script>
+</body>
+
+</html>
