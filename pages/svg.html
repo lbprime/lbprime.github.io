@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线SVG预览转图片工具 - LBN万能网站</title>
+    <meta name="short-title" content="SVG 预览转图片">
+    <meta name="description" content="LBN在线SVG工具 - 免费支持 SVG 代码实时预览、缩放平移看图、查看源码、下载 SVG 原始文件，一键导出 PNG、JPG、WebP 图片，支持自定义倍率缩放、背景色/透明背景、透明修复，支持拖拽或选择 SVG 文件，所有数据本地处理零上传。">
+    <meta name="keywords" content="SVG预览,SVG转图片,SVG转PNG,SVG转JPG,SVG转WebP,在线SVG工具,svg viewbox解析,svg在线查看,svg下载,svg压缩,图标预览,开发者工具,LBN,万能网站">
+    <meta property="og:title" content="LBN-SVG预览转换 - 在线SVG预览与转图片工具">
+    <meta property="og:description" content="免费在线SVG预览工具，支持SVG代码实时预览、缩放平移、下载SVG原文件、导出PNG/JPG/WebP图片，浏览器本地处理零上传。">
+    <meta property="og:url" content="https://lbprime.github.io/pages/svg.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="LBN万能网站">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:image" content="https://lbprime.github.io/assets/images/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="LBN-SVG预览转换 - 在线SVG预览与转图片工具">
+    <meta name="twitter:description" content="免费在线SVG预览工具，支持SVG实时预览、下载原文件、导出PNG/JPG/WebP图片。">
+    <meta name="twitter:image" content="https://lbprime.github.io/assets/images/og-image.png">
+    <link rel="canonical" href="https://lbprime.github.io/pages/svg.html">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"LBN SVG预览转换工具","url":"https://lbprime.github.io/pages/svg.html","description":"在线SVG预览工具，支持SVG代码实时预览、下载原文件、导出PNG/JPG/WebP图片，浏览器本地处理。","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"}}</script>
+    <link rel="stylesheet" href="/assets/libs/element-plus/element-plus.index.css">
+    <style>
+        body {
+            margin: 0;
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+
+        .svg-tool {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 16px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+
+        .svg-header {
+            margin-bottom: 12px;
+            padding-left: 20px;
+        }
+
+        .svg-header .title-row {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .svg-header h1 {
+            margin: 0;
+            font-size: 20px;
+            color: #303133;
+        }
+
+        .svg-header p {
+            margin: 0;
+            color: #909399;
+            font-size: 13px;
+        }
+
+        .svg-panels {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            gap: 12px;
+        }
+
+        .svg-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .svg-panel-header {
+            font-size: 13px;
+            color: #606266;
+            font-weight: 500;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px 8px;
+            flex-wrap: wrap;
+            min-height: 24px;
+        }
+
+        .svg-panel-body {
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* 代码编辑区 */
+        .code-viewer {
+            height: 100%;
+            overflow: auto;
+            scrollbar-gutter: stable;
+            display: flex;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            background: #fafafa;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .code-lines {
+            margin: 0;
+            padding: 8px 12px;
+            font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #c0c4cc;
+            text-align: right;
+            user-select: none;
+            -webkit-user-select: none;
+            background: #f5f5f5;
+            border-right: 1px solid #ebeef5;
+            min-width: 40px;
+            white-space: pre;
+            position: sticky;
+            left: 0;
+            z-index: 2;
+        }
+
+        .code-textarea {
+            margin: 0;
+            padding: 8px 12px;
+            font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #303133;
+            white-space: pre-wrap;
+            word-break: break-all;
+            flex: 1;
+            border: none;
+            outline: none;
+            resize: none;
+            background: transparent;
+            overflow: hidden;
+        }
+
+        .code-textarea::placeholder {
+            color: #c0c4cc;
+        }
+
+        .code-measure {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 0;
+            overflow: hidden;
+            visibility: hidden;
+            pointer-events: none;
+            font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .code-measure-line {
+            display: block;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .code-content {
+            margin: 0;
+            padding: 8px 12px;
+            font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #303133;
+            white-space: pre;
+            flex: 1;
+        }
+
+        .code-content-empty {
+            margin: 0;
+            padding: 8px 12px;
+            font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #c0c4cc;
+            white-space: pre;
+        }
+
+        /* 预览区 */
+        .preview-box {
+            height: 100%;
+            overflow: hidden;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .preview-stage {
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            background-color: #fff;
+            background-image: linear-gradient(45deg, #f0f0f0 25%, transparent 25%),
+                linear-gradient(-45deg, #f0f0f0 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #f0f0f0 75%),
+                linear-gradient(-45deg, transparent 75%, #f0f0f0 75%);
+            background-size: 16px 16px;
+            background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+        }
+
+        .preview-stage.dragging {
+            cursor: grabbing;
+        }
+
+        .preview-stage.drop-over {
+            background-color: #ecf5ff;
+            outline: 2px dashed #409eff;
+            outline-offset: -6px;
+        }
+
+        .preview-canvas {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-origin: center center;
+            will-change: transform;
+            user-select: none;
+        }
+
+        .preview-canvas svg {
+            display: block;
+            max-width: none;
+        }
+
+        .preview-empty {
+            text-align: center;
+            color: #909399;
+            font-size: 13px;
+            padding: 24px;
+            line-height: 1.8;
+            user-select: none;
+        }
+
+        .preview-empty .big {
+            font-size: 15px;
+            color: #606266;
+            margin-bottom: 4px;
+        }
+
+        .preview-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-top: 1px solid #ebeef5;
+            background: #fafafa;
+            font-size: 12px;
+            color: #909399;
+            flex-wrap: wrap;
+        }
+
+        .preview-toolbar .zoom-val {
+            min-width: 48px;
+            text-align: center;
+            color: #606266;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .preview-toolbar .spacer {
+            flex: 1;
+        }
+
+        .svg-error {
+            margin-top: 6px;
+        }
+
+        .svg-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            font-size: 12px;
+            color: #909399;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .svg-footer .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .svg-footer .stats span strong {
+            color: #606266;
+        }
+
+        .svg-footer .stats .label {
+            color: #c0c4cc;
+            margin-right: 2px;
+        }
+
+        /* 打赏侧栏 */
+        .donate-sidebar {
+            width: 100px;
+            min-width: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 8px;
+        }
+
+        .donate-sidebar-text {
+            font-size: 12px;
+            color: #909399;
+            letter-spacing: 2px;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .donate-sidebar-qrs {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        .donate-sidebar-qr {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .donate-sidebar-qr:hover {
+            transform: scale(1.05);
+        }
+
+        .donate-sidebar-qr img {
+            width: 72px;
+            height: 72px;
+            border-radius: 4px;
+            border: 1px solid #e8e8e8;
+            padding: 4px;
+            background: #fff;
+            object-fit: contain;
+        }
+
+        .donate-sidebar-qr span {
+            font-size: 11px;
+            color: #c0c4cc;
+        }
+
+        .el-overlay-dialog {
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .el-dialog {
+            margin-top: 0 !important;
+        }
+
+        .donate-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 48px;
+            padding: 16px;
+            height: calc(70vh - 112px);
+            min-height: 588px;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .donate-img-col {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .donate-img-col img {
+            max-width: 290px;
+            max-height: calc(100% - 36px);
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 8px;
+            border: 1px solid #e8e8e8;
+            padding: 8px;
+            background: #fff;
+        }
+
+        .donate-img-col p {
+            font-size: 15px;
+            color: #909399;
+            margin-top: 8px;
+            flex-shrink: 0;
+        }
+
+        a.el-button {
+            text-decoration: none;
+        }
+
+        .export-form .el-form-item {
+            margin-bottom: 14px;
+        }
+
+        .export-tip {
+            font-size: 12px;
+            color: #909399;
+            line-height: 1.6;
+        }
+
+        .export-size-info {
+            font-size: 12px;
+            color: #606266;
+            margin-top: 4px;
+        }
+
+        .color-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @media (max-width: 900px) {
+            .svg-panels {
+                flex-direction: column;
+                overflow: auto;
+            }
+
+            .svg-panel {
+                min-height: 42vh;
+            }
+
+            .donate-sidebar {
+                display: none;
+            }
+        }
+    </style>
+    <script src="/assets/js/share.js" defer></script>
+</head>
+
+<body>
+    <div id="app">
+        <div class="svg-tool">
+            <div class="svg-header">
+                <div class="title-row">
+                    <h1>SVG 工具</h1>
+                    <p>在线预览、下载 SVG，一键导出 PNG / JPG / WebP 图片</p>
+                </div>
+                <el-button tag="a" href="/" text
+                    style="padding-left:0"><el-icon><home-filled-icon></home-filled-icon></el-icon>&nbsp;返回首页</el-button>
+            </div>
+
+            <div class="svg-panels">
+                <div class="donate-sidebar">
+                    <span class="donate-sidebar-text">创作不易<br>打赏一二</span>
+                    <div class="donate-sidebar-qrs">
+                        <div class="donate-sidebar-qr" @click="donateVisible = true">
+                            <img src="/assets/images/donate-wechat.png" alt="微信打赏">
+                            <span>微信</span>
+                        </div>
+                        <div class="donate-sidebar-qr" @click="donateVisible = true">
+                            <img src="/assets/images/donate-alipay.png" alt="支付宝打赏">
+                            <span>支付宝</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="svg-panel">
+                    <div class="svg-panel-header">
+                        <span>SVG 代码</span>
+                        <el-button type="primary" size="small" @click="pickFile">
+                            <el-icon><folder-opened-icon></folder-opened-icon></el-icon>&nbsp;选择文件
+                        </el-button>
+                        <el-button size="small" @click="loadDemo">
+                            <el-icon><magic-stick-icon></magic-stick-icon></el-icon>&nbsp;示例
+                        </el-button>
+                        <el-button size="small" @click="formatCode" :disabled="!svgText">
+                            <el-icon><edit-icon></edit-icon></el-icon>&nbsp;格式化
+                        </el-button>
+                        <el-button size="small" type="info" plain @click="clearAll" :disabled="!svgText">
+                            <el-icon><delete-icon></delete-icon></el-icon>&nbsp;清空
+                        </el-button>
+                        <input ref="fileInput" type="file" accept=".svg,image/svg+xml,text/xml" style="display:none"
+                            @change="onFileChange">
+                    </div>
+                    <div class="svg-panel-body">
+                        <div class="code-viewer">
+                            <pre class="code-lines" ref="inputLines">{{ inputLineNumbers }}</pre>
+                            <textarea ref="inputArea" v-model="svgText" class="code-textarea"
+                                placeholder="在此粘贴 SVG 代码，或直接将 .svg 文件拖入预览区..."
+                                @keydown="onKeydown" @scroll="resetInputScroll" spellcheck="false"></textarea>
+                            <div class="code-measure" ref="measureBox" aria-hidden="true"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="svg-panel">
+                    <div class="svg-panel-header">
+                        <span>预览</span>
+                        <el-button type="success" size="small" @click="downloadSvg" :disabled="!svgValid">
+                            <el-icon><download-icon></download-icon></el-icon>&nbsp;下载 SVG
+                        </el-button>
+                        <el-button type="warning" size="small" @click="exportVisible = true" :disabled="!svgValid">
+                            <el-icon><picture-icon></picture-icon></el-icon>&nbsp;导出图片
+                        </el-button>
+                        <el-button size="small" @click="copyCode" :disabled="!svgText">
+                            <el-icon><document-copy-icon></document-copy-icon></el-icon>&nbsp;复制代码
+                        </el-button>
+                        <span style="margin-left:auto;font-weight:400;color:#c0c4cc;font-size:12px;">{{ previewStatus }}</span>
+                    </div>
+                    <div class="svg-panel-body">
+                        <div class="preview-box">
+                            <div class="preview-stage" ref="stage" :class="{ 'drop-over': dropOver }" @wheel.prevent="onWheel"
+                                @mousedown="onStageMouseDown" @dragover.prevent="onDragOver" @dragleave.prevent="onDragLeave"
+                                @drop.prevent="onDrop">
+                                <div class="preview-empty" v-if="!svgValid">
+                                    <div class="big">暂无 SVG 内容</div>
+                                    <div>在左侧输入 SVG 代码，或拖入 / 选择 .svg 文件</div>
+                                </div>
+                                <div class="preview-canvas" ref="canvas" v-else v-html="safeSvg"
+                                    :style="canvasStyle"></div>
+                            </div>
+                            <div class="preview-toolbar">
+                                <el-button size="small" text @click="fitView" :disabled="!svgValid">适应窗口</el-button>
+                                <el-button size="small" text @click="actualSize" :disabled="!svgValid">1:1</el-button>
+                                <el-button size="small" text @click="zoomBy(1.2)" :disabled="!svgValid">
+                                    <el-icon><zoom-in-icon></zoom-in-icon></el-icon>
+                                </el-button>
+                                <el-button size="small" text @click="zoomBy(1 / 1.2)" :disabled="!svgValid">
+                                    <el-icon><zoom-out-icon></zoom-out-icon></el-icon>
+                                </el-button>
+                                <el-button size="small" text @click="resetView" :disabled="!svgValid">重置</el-button>
+                                <span class="spacer"></span>
+                                <span class="zoom-val">{{ Math.round(zoom * 100) }}%</span>
+                                <span v-if="svgValid">尺寸 {{ svgDims.width }} × {{ svgDims.height }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="svg-error" v-if="errorMsg">
+                <el-alert :title="errorMsg" type="error" :closable="true" show-icon @close="errorMsg = ''"></el-alert>
+            </div>
+
+            <div class="svg-footer">
+                <div class="stats">
+                    <span><span class="label">SVG</span> 字符: <strong>{{ svgText.length.toLocaleString() }}</strong> |
+                        行: <strong>{{ inputLineCount }}</strong> | <strong>{{ svgSizeText }}</strong></span>
+                </div>
+                <span>{{ statusText }}</span>
+            </div>
+        </div>
+
+        <el-dialog v-model="exportVisible" title="导出图片" width="460px" center>
+            <el-form label-width="90px" size="small" class="export-form">
+                <el-form-item label="图片格式">
+                    <el-radio-group v-model="exportFormat">
+                        <el-radio-button label="png">PNG</el-radio-button>
+                        <el-radio-button label="jpeg">JPG</el-radio-button>
+                        <el-radio-button label="webp">WebP</el-radio-button>
+                    </el-radio-group>
+                </el-form-item>
+                <el-form-item label="缩放倍率">
+                    <el-select v-model="exportScale" style="width: 180px">
+                        <el-option v-for="s in scaleOptions" :key="s" :label="s + 'x'" :value="s"></el-option>
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="背景颜色">
+                    <div class="color-row">
+                        <el-color-picker v-model="exportBg" :disabled="exportFormat !== 'jpeg' && !exportOpaque" size="small"></el-color-picker>
+                        <el-checkbox v-model="exportOpaque" :disabled="exportFormat === 'jpeg'">不透明背景</el-checkbox>
+                    </div>
+                </el-form-item>
+                <el-form-item label="输出尺寸">
+                    <span class="export-size-info">{{ exportSize.width }} × {{ exportSize.height }} px</span>
+                </el-form-item>
+            </el-form>
+            <div class="export-tip">
+                JPG 不支持透明背景，将自动填充上方背景色（默认白色）。导出图片尺寸过大可能导致浏览器卡顿，建议倍率不超过 4x。
+            </div>
+            <template #footer>
+                <el-button size="small" @click="exportVisible = false">取消</el-button>
+                <el-button size="small" type="primary" :loading="exporting" @click="exportImage">导出下载</el-button>
+            </template>
+        </el-dialog>
+
+        <el-dialog v-model="donateVisible" title="创作不易，打赏一二" width="640px" center>
+            <div class="donate-content">
+                <div class="donate-img-col">
+                    <img src="/assets/images/donate-wechat.png" alt="微信打赏">
+                    <p>微信</p>
+                </div>
+                <div class="donate-img-col">
+                    <img src="/assets/images/donate-alipay.png" alt="支付宝打赏">
+                    <p>支付宝</p>
+                </div>
+            </div>
+        </el-dialog>
+    </div>
+
+    <script src="/assets/libs/vue/vue.global.prod.js"></script>
+    <script src="/assets/libs/element-plus/element-plus.index.full.min.js"></script>
+    <script src="/assets/libs/element-plus/element-plus.icons.iife.min.js"></script>
+    <script src="/assets/libs/dompurify/purify.min.js"></script>
+
+    <script type="text/javascript">
+        const { createApp, ref, computed, onMounted, nextTick, watch } = Vue;
+
+        const DEMO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" width="240" height="180">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f46e5"/>
+      <stop offset="1" stop-color="#22c1c3"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="220" height="160" rx="16" fill="url(#g)"/>
+  <circle cx="90" cy="80" r="34" fill="#ffffff" opacity="0.9"/>
+  <path d="M140 112 L170 58 L200 112 Z" fill="#ffffff" opacity="0.7"/>
+  <text x="120" y="152" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#ffffff">LBN SVG</text>
+</svg>`;
+
+        const app = createApp({
+            setup() {
+                const svgText = ref('');
+                const errorMsg = ref('');
+                const statusText = ref('');
+                const previewStatus = ref('');
+                const donateVisible = ref(false);
+                const exportVisible = ref(false);
+                const exportFormat = ref('png');
+                const exportScale = ref(2);
+                const exportBg = ref('#ffffff');
+                const exportOpaque = ref(false);
+                const exporting = ref(false);
+                const dropOver = ref(false);
+                const fileName = ref('');
+
+                const fileInput = ref(null);
+                const inputArea = ref(null);
+                const inputLines = ref(null);
+                const measureBox = ref(null);
+                const stage = ref(null);
+                const canvas = ref(null);
+                const inputRowSpans = ref([]);
+                const MAX_MEASURE_LINES = 20000;
+                let lastMeasuredWidth = -1;
+
+                const scaleOptions = [0.5, 1, 2, 3, 4];
+                const DEFAULT_W = 300;
+                const DEFAULT_H = 150;
+
+                // 解析后的 SVG 信息
+                const parsedSvg = ref(null); // { width, height, viewBox, svgText }
+                const svgValid = computed(() => !!parsedSvg.value);
+
+                const svgDims = computed(() => {
+                    return parsedSvg.value || { width: 0, height: 0 };
+                });
+
+                // 净化后的 SVG，供预览渲染（DOMPurify 保留 SVG 命名空间与标签）
+                const safeSvg = computed(() => {
+                    if (!parsedSvg.value) return '';
+                    var out = DOMPurify.sanitize(parsedSvg.value.svgText, {
+                        USE_PROFILES: { svg: true, svgFilters: true }
+                    });
+                    // 补回 xmlns，避免部分浏览器内联 SVG 丢失命名空间
+                    if (!/^\s*<svg[^>]*\sxmlns=/i.test(out)) {
+                        out = out.replace(/<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+                    }
+                    return out;
+                });
+
+                const inputLineCount = computed(function () {
+                    if (!svgText.value) return 0;
+                    return svgText.value.split(/\r?\n/).length;
+                });
+
+                const svgSizeText = computed(function () {
+                    return formatSize(svgText.value);
+                });
+
+                const inputLineNumbers = computed(function () {
+                    if (!svgText.value) return '1';
+                    const lines = svgText.value.split(/\r?\n/);
+                    const spans = inputRowSpans.value;
+                    const nums = [];
+                    for (let i = 0; i < lines.length; i++) {
+                        const rows = spans && spans[i] ? spans[i] : 1;
+                        nums.push(i + 1);
+                        for (let k = 1; k < rows; k++) nums.push('');
+                    }
+                    return nums.join('\n');
+                });
+
+                const exportSize = computed(() => {
+                    if (!parsedSvg.value) return { width: 0, height: 0 };
+                    return {
+                        width: Math.max(1, Math.round(parsedSvg.value.width * exportScale.value)),
+                        height: Math.max(1, Math.round(parsedSvg.value.height * exportScale.value))
+                    };
+                });
+
+                // 预览缩放平移
+                const zoom = ref(1);
+                const panX = ref(0);
+                const panY = ref(0);
+                let dragging = false;
+                let dragStartX = 0;
+                let dragStartY = 0;
+                let dragOriginX = 0;
+                let dragOriginY = 0;
+
+                const canvasStyle = computed(() => {
+                    return {
+                        transform: 'translate(' + panX.value + 'px, ' + panY.value + 'px) scale(' + zoom.value + ')'
+                    };
+                });
+
+                function formatSize(str) {
+                    if (!str) return '0 B';
+                    const bytes = new Blob([str]).size;
+                    if (bytes < 1024) return bytes + ' B';
+                    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+                    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+                }
+
+                function setStatus(msg) {
+                    statusText.value = msg;
+                    setTimeout(function () { if (statusText.value === msg) statusText.value = ''; }, 2000);
+                }
+
+                // 解析 SVG 文本：校验合法性，并补齐 width/height/viewBox，保证导出与预览尺寸稳定
+                function parseSvg(raw) {
+                    var text = (raw || '').trim();
+                    if (!text) return null;
+                    // 去掉 BOM 和 XML 声明，避免 DOMParser 出现解析错误
+                    text = text.replace(/^\uFEFF/, '');
+                    var doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+                    var err = doc.querySelector('parsererror');
+                    if (err || !doc.documentElement) {
+                        return { error: 'SVG 语法错误：' + (err ? (err.textContent || '').trim().slice(0, 120) : '无法解析') };
+                    }
+                    var root = doc.documentElement;
+                    if (err || !root || !root.localName || root.localName.toLowerCase() !== 'svg') {
+                        return { error: '根元素不是 <svg>' };
+                    }
+                    var svg = root.cloneNode(true);
+                    // 移除脚本，安全第一
+                    svg.querySelectorAll('script').forEach(function (n) { n.parentNode.removeChild(n); });
+
+                    var vb = (svg.getAttribute('viewBox') || '').trim();
+                    var vbNums = null;
+                    if (vb) {
+                        var parts = vb.split(/[\s,]+/).map(parseFloat);
+                        if (parts.length === 4 && parts.every(function (n) { return isFinite(n); }) && parts[2] > 0 && parts[3] > 0) {
+                            vbNums = { x: parts[0], y: parts[1], width: parts[2], height: parts[3] };
+                        } else {
+                            return { error: 'viewBox 格式不正确，应为 "x y width height"' };
+                        }
+                    }
+
+                    function parseLength(v) {
+                        if (v == null) return NaN;
+                        v = String(v).trim();
+                        if (/^[\d.]+$/.test(v)) return parseFloat(v);
+                        if (/^[\d.]+px$/i.test(v)) return parseFloat(v);
+                        return NaN;
+                    }
+
+                    var w = parseLength(svg.getAttribute('width'));
+                    var h = parseLength(svg.getAttribute('height'));
+
+                    var width, height;
+                    if (w > 0 && h > 0) {
+                        width = w;
+                        height = h;
+                    } else if (vbNums) {
+                        width = vbNums.width;
+                        height = vbNums.height;
+                    } else if (w > 0) {
+                        width = w;
+                        height = w;
+                    } else if (h > 0) {
+                        height = h;
+                        width = h;
+                    } else {
+                        width = DEFAULT_W;
+                        height = DEFAULT_H;
+                    }
+
+                    // 缺宽高时补上，导出 canvas 需要确定像素尺寸
+                    if (!(parseLength(svg.getAttribute('width')) > 0)) svg.setAttribute('width', String(width));
+                    if (!(parseLength(svg.getAttribute('height')) > 0)) svg.setAttribute('height', String(height));
+                    // 百分比的 width/height 也按解析后的像素尺寸覆盖
+                    if (/^\s*[\d.]+%/.test(svg.getAttribute('width') || '')) svg.setAttribute('width', String(width));
+                    if (/^\s*[\d.]+%/.test(svg.getAttribute('height') || '')) svg.setAttribute('height', String(height));
+                    if (!vbNums) svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+                    if (!svg.getAttribute('xmlns')) svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+
+                    var serializer = new XMLSerializer();
+                    var out = serializer.serializeToString(svg);
+                    return {
+                        width: Math.max(1, Math.round(width)),
+                        height: Math.max(1, Math.round(height)),
+                        viewBox: svg.getAttribute('viewBox'),
+                        svgText: out
+                    };
+                }
+
+                let renderTimer = null;
+                function scheduleRender() {
+                    clearTimeout(renderTimer);
+                    renderTimer = setTimeout(doRender, 200);
+                }
+
+                function doRender() {
+                    var res = parseSvg(svgText.value);
+                    if (!res) {
+                        parsedSvg.value = null;
+                        previewStatus.value = '';
+                        return;
+                    }
+                    if (res.error) {
+                        parsedSvg.value = null;
+                        previewStatus.value = '解析失败';
+                        errorMsg.value = res.error;
+                        return;
+                    }
+                    errorMsg.value = '';
+                    parsedSvg.value = res;
+                    previewStatus.value = '解析成功';
+                    resetView();
+                    nextTick(function () {
+                        // 等放大后的容器完成布局后再适应窗口
+                        requestAnimationFrame(resetView);
+                    });
+                }
+
+                watch(svgText, function () {
+                    scheduleRender();
+                });
+
+                function fitView() {
+                    var st = stage.value;
+                    if (!st || !parsedSvg.value) {
+                        zoom.value = 1;
+                        panX.value = 0;
+                        panY.value = 0;
+                        return;
+                    }
+                    var sw = st.clientWidth;
+                    var sh = st.clientHeight;
+                    if (!(sw > 0 && sh > 0)) return;
+                    var pad = 32;
+                    var z = Math.min((sw - pad) / parsedSvg.value.width, (sh - pad) / parsedSvg.value.height);
+                    if (!isFinite(z) || !(z > 0)) z = 1;
+                    zoom.value = Math.max(0.05, Math.min(20, z));
+                    panX.value = 0;
+                    panY.value = 0;
+                }
+
+                function actualSize() {
+                    zoom.value = 1;
+                    panX.value = 0;
+                    panY.value = 0;
+                }
+
+                function resetView() {
+                    fitView();
+                }
+
+                function zoomBy(factor) {
+                    var next = zoom.value * factor;
+                    next = Math.max(0.05, Math.min(20, next));
+                    zoom.value = next;
+                }
+
+                function onWheel(e) {
+                    if (!parsedSvg.value) return;
+                    var factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+                    zoomBy(factor);
+                }
+
+                function onStageMouseDown(e) {
+                    if (!parsedSvg.value) return;
+                    if (e.button !== 0) return;
+                    dragging = true;
+                    dragStartX = e.clientX;
+                    dragStartY = e.clientY;
+                    dragOriginX = panX.value;
+                    dragOriginY = panY.value;
+                    if (stage.value) stage.value.classList.add('dragging');
+                    window.addEventListener('mousemove', onStageMouseMove);
+                    window.addEventListener('mouseup', onStageMouseUp);
+                }
+
+                function onStageMouseMove(e) {
+                    if (!dragging) return;
+                    panX.value = dragOriginX + (e.clientX - dragStartX);
+                    panY.value = dragOriginY + (e.clientY - dragStartY);
+                }
+
+                function onStageMouseUp() {
+                    dragging = false;
+                    if (stage.value) stage.value.classList.remove('dragging');
+                    window.removeEventListener('mousemove', onStageMouseMove);
+                    window.removeEventListener('mouseup', onStageMouseUp);
+                }
+
+                // 拖拽文件到预览区
+                var dragDepth = 0;
+                function onDragOver(e) {
+                    var hasFile = e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') > -1;
+                    if (!hasFile) return;
+                    dragDepth++;
+                    dropOver.value = true;
+                }
+
+                function onDragLeave() {
+                    dragDepth = Math.max(0, dragDepth - 1);
+                    if (dragDepth === 0) dropOver.value = false;
+                }
+
+                function onDrop(e) {
+                    dragDepth = 0;
+                    dropOver.value = false;
+                    var files = e.dataTransfer && e.dataTransfer.files;
+                    if (files && files.length) readSvgFile(files[0]);
+                }
+
+                function pickFile() {
+                    if (fileInput.value) {
+                        fileInput.value.value = '';
+                        fileInput.value.click();
+                    }
+                }
+
+                function onFileChange(e) {
+                    var file = e.target.files && e.target.files[0];
+                    if (file) readSvgFile(file);
+                }
+
+                function readSvgFile(file) {
+                    if (!/\.svg$/i.test(file.name) && file.type && file.type.indexOf('svg') === -1 && file.type !== 'text/xml') {
+                        errorMsg.value = '请选择 .svg 文件';
+                        return;
+                    }
+                    if (file.size > 10 * 1024 * 1024) {
+                        errorMsg.value = '文件过大（超过 10MB）';
+                        return;
+                    }
+                    fileName.value = file.name.replace(/\.svg$/i, '');
+                    var reader = new FileReader();
+                    reader.onload = function () {
+                        svgText.value = String(reader.result || '');
+                        setStatus('已加载文件：' + file.name);
+                    };
+                    reader.onerror = function () {
+                        errorMsg.value = '文件读取失败';
+                    };
+                    reader.readAsText(file, 'utf-8');
+                }
+
+                function loadDemo() {
+                    svgText.value = DEMO_SVG;
+                    fileName.value = 'demo';
+                    setStatus('已加载示例 SVG');
+                }
+
+                function formatCode() {
+                    if (!svgText.value) return;
+                    var res = parseSvg(svgText.value);
+                    if (!res || res.error) {
+                        errorMsg.value = (res && res.error) || 'SVG 解析失败';
+                        return;
+                    }
+                    // 使用简单美化：按标签换行缩进
+                    var doc = new DOMParser().parseFromString(res.svgText, 'image/svg+xml');
+                    svgText.value = prettifyXml(doc.documentElement, 0).trim();
+                    setStatus('格式化完成');
+                }
+
+                function prettifyXml(node, level) {
+                    var pad = new Array(level + 1).join('  ');
+                    var tag = node.nodeName;
+                    if (node.nodeType === 3) {
+                        var t = node.nodeValue.trim();
+                        return t ? pad + t : '';
+                    }
+                    if (node.nodeType === 8) return pad + '<!--' + node.nodeValue + '-->';
+                    if (node.nodeType !== 1) return '';
+                    var attrs = '';
+                    for (var i = 0; i < node.attributes.length; i++) {
+                        var a = node.attributes[i];
+                        attrs += ' ' + a.name + '="' + a.value.replace(/"/g, '&quot;') + '"';
+                    }
+                    var children = [];
+                    for (var j = 0; j < node.childNodes.length; j++) {
+                        var c = node.childNodes[j];
+                        if (c.nodeType === 3 && !c.nodeValue.trim()) continue;
+                        children.push(c);
+                    }
+                    if (children.length === 0) {
+                        return pad + '<' + tag + attrs + '/>';
+                    }
+                    // 仅包含单个文本节点 -> 单行输出
+                    if (children.length === 1 && children[0].nodeType === 3) {
+                        return pad + '<' + tag + attrs + '>' + children[0].nodeValue.trim() + '</' + tag + '>';
+                    }
+                    var inner = children.map(function (c) { return prettifyXml(c, level + 1); })
+                        .filter(function (s) { return s; }).join('\n');
+                    return pad + '<' + tag + attrs + '>\n' + inner + '\n' + pad + '</' + tag + '>';
+                }
+
+                function clearAll() {
+                    svgText.value = '';
+                    parsedSvg.value = null;
+                    errorMsg.value = '';
+                    previewStatus.value = '';
+                    fileName.value = '';
+                    zoom.value = 1;
+                    panX.value = 0;
+                    panY.value = 0;
+                    setStatus('已清空');
+                }
+
+                function copyCode() {
+                    if (!svgText.value) return;
+                    navigator.clipboard.writeText(svgText.value).then(function () {
+                        setStatus('SVG 代码已复制到剪贴板');
+                        ElementPlus.ElMessage.success('SVG 代码已复制到剪贴板');
+                    }).catch(function () {
+                        errorMsg.value = '复制失败，请手动选择复制';
+                    });
+                }
+
+                function triggerDownload(blob, name) {
+                    var url = URL.createObjectURL(blob);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = name;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+                }
+
+                function downloadSvg() {
+                    if (!parsedSvg.value) return;
+                    var blob = new Blob([parsedSvg.value.svgText], { type: 'image/svg+xml;charset=utf-8' });
+                    var name = (fileName.value || 'image') + '.svg';
+                    triggerDownload(blob, name);
+                    setStatus('SVG 已下载');
+                }
+
+                // 生成完整 SVG（尺寸转为导出像素，避免浏览器对缩放 SVG 模糊）
+                function buildExportSvg(targetW, targetH) {
+                    var doc = new DOMParser().parseFromString(parsedSvg.value.svgText, 'image/svg+xml');
+                    var svg = doc.documentElement;
+                    svg.setAttribute('width', String(targetW));
+                    svg.setAttribute('height', String(targetH));
+                    if (!svg.getAttribute('viewBox')) {
+                        svg.setAttribute('viewBox', '0 0 ' + parsedSvg.value.width + ' ' + parsedSvg.value.height);
+                    }
+                    return new XMLSerializer().serializeToString(svg);
+                }
+
+                // 导出 PNG 走 HTML5 canvas；JPEG/WebP 等走 <img> 渲染（支持更完整的 SVG 特性）
+                function exportImage() {
+                    if (!parsedSvg.value || exporting.value) return;
+                    var w = exportSize.value.width;
+                    var h = exportSize.value.height;
+                    var MAX_DIM = 16384;
+                    if (w > MAX_DIM || h > MAX_DIM) {
+                        ElementPlus.ElMessage.error('导出尺寸 ' + w + '×' + h + ' 超出浏览器限制，请降低倍率');
+                        return;
+                    }
+                    exporting.value = true;
+                    var fmt = exportFormat.value;
+                    var svgStr = buildExportSvg(w, h);
+                    var img = new Image();
+                    img.onload = function () {
+                        try {
+                            var cv = document.createElement('canvas');
+                            cv.width = w;
+                            cv.height = h;
+                            var ctx = cv.getContext('2d');
+                            var needBg = fmt === 'jpeg' || exportOpaque.value;
+                            if (needBg) {
+                                ctx.fillStyle = exportBg.value || '#ffffff';
+                                ctx.fillRect(0, 0, w, h);
+                            }
+                            ctx.drawImage(img, 0, 0, w, h);
+                            var mime = fmt === 'jpg' ? 'image/jpeg' : 'image/' + fmt;
+                            var dataUrl = cv.toDataURL(mime, fmt === 'png' ? undefined : 0.92);
+                            var ext = fmt === 'jpeg' ? 'jpg' : fmt;
+                            var name = (fileName.value || 'image') + '.' + ext;
+                            var bin = dataUrl.split(',')[1];
+                            var binStr = atob(bin);
+                            var arr = new Uint8Array(binStr.length);
+                            for (var i = 0; i < binStr.length; i++) arr[i] = binStr.charCodeAt(i);
+                            var blob = new Blob([arr], { type: mime });
+                            triggerDownload(blob, name);
+                            setStatus('已导出 ' + name + '（' + w + '×' + h + '）');
+                            ElementPlus.ElMessage.success('图片已导出');
+                            exportVisible.value = false;
+                        } catch (e) {
+                            ElementPlus.ElMessage.error('导出失败：' + (e && e.message ? e.message : '未知错误'));
+                        } finally {
+                            exporting.value = false;
+                        }
+                    };
+                    img.onerror = function () {
+                        exporting.value = false;
+                        ElementPlus.ElMessage.error('SVG 渲染失败，请检查 SVG 内容');
+                    };
+                    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+                }
+
+                // 代码区行号与高度自适应（沿用 json.html 方案）
+                function adjustSize() {
+                    return nextTick(function () {
+                        var ta = inputArea.value;
+                        var lines = inputLines.value;
+                        if (!ta) return;
+                        ta.style.minHeight = '';
+                        ta.style.minWidth = '';
+                        if (lines) lines.style.minHeight = '';
+
+                        var parent = ta.parentElement;
+                        var sty = getComputedStyle(ta);
+                        var padV = parseFloat(sty.paddingTop) + parseFloat(sty.paddingBottom);
+
+                        var contentH = ta.scrollHeight - padV;
+                        var availH = parent.clientHeight - padV;
+
+                        if (contentH > availH) {
+                            ta.style.minHeight = contentH + 'px';
+                            if (lines) lines.style.minHeight = contentH + 'px';
+                        }
+                        forceInputScrollTop();
+                        updateWrappedLines();
+                        lastMeasuredWidth = ta.clientWidth;
+                    });
+                }
+
+                function forceInputScrollTop() {
+                    var ta = inputArea.value;
+                    if (!ta) return;
+                    if (ta.scrollTop !== 0) ta.scrollTop = 0;
+                    if (ta.scrollLeft !== 0) ta.scrollLeft = 0;
+                }
+
+                function resetInputScroll() {
+                    var ta = inputArea.value;
+                    if (!ta) return;
+                    if (ta.scrollHeight - ta.clientHeight > 1) return;
+                    forceInputScrollTop();
+                }
+
+                function updateWrappedLines() {
+                    var ta = inputArea.value;
+                    var box = measureBox.value;
+                    if (!ta || !box) return;
+
+                    var lines = (svgText.value || '').split(/\r?\n/);
+                    if (lines.length > MAX_MEASURE_LINES) {
+                        if (inputRowSpans.value.length) inputRowSpans.value = [];
+                        return;
+                    }
+
+                    var sty = getComputedStyle(ta);
+                    var padH = parseFloat(sty.paddingLeft) + parseFloat(sty.paddingRight);
+                    var width = ta.clientWidth - padH;
+                    if (!(width > 0)) width = ta.offsetWidth - padH;
+                    if (!(width > 0)) return;
+                    lastMeasuredWidth = ta.clientWidth;
+                    if (parseFloat(box.style.width) !== width) box.style.width = width + 'px';
+
+                    for (var i = 0; i < lines.length; i++) {
+                        var span = box.children[i];
+                        if (!span) {
+                            span = document.createElement('span');
+                            span.className = 'code-measure-line';
+                            box.appendChild(span);
+                        }
+                        var text = lines[i] === '' ? ' ' : lines[i];
+                        if (span.textContent !== text) span.textContent = text;
+                    }
+                    while (box.children.length > lines.length) box.removeChild(box.lastChild);
+
+                    var lineHeight = parseFloat(sty.lineHeight) || (parseFloat(sty.fontSize) * 1.6);
+                    var prev = inputRowSpans.value;
+                    var rows = [];
+                    var changed = prev.length !== lines.length;
+                    for (var j = 0; j < lines.length; j++) {
+                        var r = Math.max(1, Math.round(box.children[j].offsetHeight / lineHeight));
+                        rows.push(r);
+                        if (prev[j] !== r) changed = true;
+                    }
+                    if (changed) inputRowSpans.value = rows;
+                }
+
+                function onKeydown(e) {
+                    if ((e.ctrlKey && e.shiftKey && e.key === 'F') || (e.ctrlKey && e.altKey && e.key === 'l')) {
+                        e.preventDefault();
+                        formatCode();
+                    }
+                }
+
+                watch(svgText, adjustSize);
+
+                onMounted(function () {
+                    adjustSize();
+                    if (typeof ResizeObserver !== 'undefined' && inputArea.value) {
+                        new ResizeObserver(function () {
+                            var ta = inputArea.value;
+                            if (!ta || ta.clientWidth === lastMeasuredWidth) return;
+                            adjustSize();
+                        }).observe(inputArea.value);
+                    }
+                    if (document.fonts && document.fonts.ready) {
+                        document.fonts.ready.then(function () { adjustSize(); });
+                    }
+                    window.addEventListener('resize', function () { resetView(); });
+                    // 默认加载示例，方便直接上手
+                    svgText.value = DEMO_SVG;
+                });
+
+                return {
+                    svgText,
+                    errorMsg,
+                    statusText,
+                    previewStatus,
+                    donateVisible,
+                    exportVisible,
+                    exportFormat,
+                    exportScale,
+                    exportBg,
+                    exportOpaque,
+                    exporting,
+                    dropOver,
+                    svgValid,
+                    svgDims,
+                    safeSvg,
+                    inputLineCount,
+                    svgSizeText,
+                    inputLineNumbers,
+                    exportSize,
+                    scaleOptions,
+                    zoom,
+                    canvasStyle,
+                    fileInput,
+                    inputArea,
+                    inputLines,
+                    measureBox,
+                    stage,
+                    canvas,
+                    pickFile,
+                    onFileChange,
+                    loadDemo,
+                    formatCode,
+                    clearAll,
+                    copyCode,
+                    downloadSvg,
+                    exportImage,
+                    resetView,
+                    fitView,
+                    actualSize,
+                    zoomBy,
+                    onWheel,
+                    onStageMouseDown,
+                    onDragOver,
+                    onDragLeave,
+                    onDrop,
+                    onKeydown,
+                    resetInputScroll
+                };
+            }
+        });
+
+        app.component('home-filled-icon', ElementPlusIconsVue.HomeFilled);
+        app.component('folder-opened-icon', ElementPlusIconsVue.FolderOpened);
+        app.component('magic-stick-icon', ElementPlusIconsVue.MagicStick);
+        app.component('edit-icon', ElementPlusIconsVue.Edit);
+        app.component('delete-icon', ElementPlusIconsVue.Delete);
+        app.component('download-icon', ElementPlusIconsVue.Download);
+        app.component('picture-icon', ElementPlusIconsVue.Picture);
+        app.component('document-copy-icon', ElementPlusIconsVue.DocumentCopy);
+        app.component('zoom-in-icon', ElementPlusIconsVue.ZoomIn);
+        app.component('zoom-out-icon', ElementPlusIconsVue.ZoomOut);
+
+        app.use(ElementPlus);
+        app.mount('#app');
+    </script>
+</body>
+
+</html>
